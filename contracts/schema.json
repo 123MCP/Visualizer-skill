@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Visualizer Wave 1-3 Locked Contract",
+  "version": "1.0.0",
+  "websocket": {
+    "url": "ws://localhost:4173/ws",
+    "ping": {
+      "type": "object",
+      "required": ["type", "clientTs"],
+      "properties": {
+        "type": { "const": "ping" },
+        "clientTs": { "type": "number" }
+      }
+    },
+    "pong": {
+      "type": "object",
+      "required": ["type", "clientTs", "serverTs"],
+      "properties": {
+        "type": { "const": "pong" },
+        "clientTs": { "type": "number" },
+        "serverTs": { "type": "number" }
+      }
+    },
+    "events": {
+      "snapshot": {
+        "type": "object",
+        "required": [
+          "type",
+          "workspaceName",
+          "workspacePath",
+          "stackTags",
+          "spaces",
+          "files",
+          "agents",
+          "processes",
+          "quota",
+          "errors"
+        ],
+        "properties": {
+          "type": { "const": "snapshot" },
+          "workspaceName": { "type": "string" },
+          "workspacePath": { "type": "string" },
+          "stackTags": { "type": "array", "items": { "type": "string" } },
+          "spaces": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "name", "fileCount", "nodeCount", "zone"],
+              "properties": {
+                "id": { "type": "string" },
+                "name": { "type": "string" },
+                "fileCount": { "type": "integer" },
+                "nodeCount": { "type": "integer" },
+                "zone": {
+                  "type": "string",
+                  "enum": ["medulla", "cervical_clavicle", "thoracic", "cauda_equina"]
+                }
+              }
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["path", "spaceId", "size", "zone", "status"],
+              "properties": {
+                "path": { "type": "string" },
+                "spaceId": { "type": "string" },
+                "size": { "type": "integer" },
+                "zone": {
+                  "type": "string",
+                  "enum": ["medulla", "cervical_clavicle", "thoracic", "cauda_equina"]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["stable", "added", "modified"]
+                }
+              }
+            }
+          },
+          "agents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "name", "role", "status", "task", "targetFile", "updatedAt"],
+              "properties": {
+                "id": { "type": "string" },
+                "name": { "type": "string" },
+                "role": { "type": "string", "enum": ["coordinator", "head", "worker"] },
+                "status": { "type": "string", "enum": ["idle", "working", "completed", "error"] },
+                "task": { "type": "string" },
+                "targetFile": { "type": ["string", "null"] },
+                "updatedAt": { "type": "number" }
+              }
+            }
+          },
+          "processes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["pid", "name", "cmd", "elapsedSec", "status"],
+              "properties": {
+                "pid": { "type": "integer" },
+                "name": { "type": "string" },
+                "cmd": { "type": "string" },
+                "elapsedSec": { "type": "number" },
+                "status": { "type": "string", "enum": ["running", "exited"] }
+              }
+            }
+          },
+          "quota": { "$ref": "#/definitions/quota" },
+          "errors": { "type": "array", "items": { "$ref": "#/definitions/errorRecord" } }
+        }
+      },
+      "file_event": {
+        "type": "object",
+        "required": ["type", "path", "spaceId", "zone", "diff", "linesAdded", "linesRemoved", "timestamp"],
+        "properties": {
+          "type": { "type": "string", "enum": ["file_added", "file_modified", "file_removed"] },
+          "path": { "type": "string" },
+          "spaceId": { "type": "string" },
+          "zone": {
+            "type": "string",
+            "enum": ["medulla", "cervical_clavicle", "thoracic", "cauda_equina"]
+          },
+          "diff": { "type": "string" },
+          "linesAdded": { "type": "integer" },
+          "linesRemoved": { "type": "integer" },
+          "timestamp": { "type": "number" }
+        }
+      },
+      "agent_event": {
+        "type": "object",
+        "required": ["type", "id", "name", "role", "status", "task", "targetFile", "timestamp"],
+        "properties": {
+          "type": { "const": "agent_update" },
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "role": { "type": "string", "enum": ["coordinator", "head", "worker"] },
+          "status": { "type": "string", "enum": ["idle", "working", "completed", "error"] },
+          "task": { "type": "string" },
+          "targetFile": { "type": ["string", "null"] },
+          "errorMsg": { "type": ["string", "null"] },
+          "errorLine": { "type": ["integer", "null"] },
+          "timestamp": { "type": "number" }
+        }
+      },
+      "process_event": {
+        "type": "object",
+        "required": ["type", "processes"],
+        "properties": {
+          "type": { "const": "process_update" },
+          "processes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["pid", "name", "cmd", "elapsedSec", "status"],
+              "properties": {
+                "pid": { "type": "integer" },
+                "name": { "type": "string" },
+                "cmd": { "type": "string" },
+                "elapsedSec": { "type": "number" },
+                "status": { "type": "string", "enum": ["running", "exited"] }
+              }
+            }
+          }
+        }
+      },
+      "quota_event": {
+        "type": "object",
+        "required": ["type", "quota"],
+        "properties": {
+          "type": { "const": "quota_update" },
+          "quota": { "$ref": "#/definitions/quota" }
+        }
+      }
+    }
+  },
+  "rest": {
+    "GET /api/health": {
+      "response": {
+        "type": "object",
+        "required": ["status", "workspace", "version"],
+        "properties": {
+          "status": { "const": "ok" },
+          "workspace": { "type": "string" },
+          "version": { "const": "1.0.0" }
+        }
+      }
+    },
+    "GET /api/quota": {
+      "response": { "$ref": "#/definitions/quota" }
+    },
+    "PUT /api/quota": {
+      "request": {
+        "type": "object",
+        "properties": {
+          "model": { "type": "string" },
+          "weeklyUsed": { "type": "integer" },
+          "weeklyLimit": { "type": "integer" },
+          "hourlyUsed": { "type": "integer" },
+          "hourlyLimit": { "type": "integer" }
+        }
+      },
+      "response": { "$ref": "#/definitions/quota" }
+    },
+    "GET /api/errors": {
+      "response": { "type": "object", "required": ["errors"], "properties": { "errors": { "type": "array", "items": { "$ref": "#/definitions/errorRecord" } } } }
+    },
+    "POST /api/errors": {
+      "request": { "$ref": "#/definitions/errorRecord" },
+      "response": { "$ref": "#/definitions/errorRecord" }
+    },
+    "DELETE /api/errors/{error_id}": { "response": { "type": "object" } },
+    "DELETE /api/errors": { "response": { "type": "object" } },
+    "POST /api/events": {
+      "request": {
+        "type": "object",
+        "required": ["id", "name", "role", "status", "task"],
+        "properties": {
+          "type": { "type": "string" },
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "role": { "type": "string", "enum": ["coordinator", "head", "worker"] },
+          "status": { "type": "string", "enum": ["idle", "working", "completed", "error"] },
+          "task": { "type": "string" },
+          "targetFile": { "type": ["string", "null"] },
+          "timestamp": { "type": "number" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "errorRecord": {
+      "type": "object",
+      "required": ["id", "source", "title", "message", "filePath", "line", "agentId", "severity", "timestamp"],
+      "properties": {
+        "id": { "type": "string" },
+        "source": { "type": "string", "enum": ["agent", "process", "file", "system"] },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "filePath": { "type": ["string", "null"] },
+        "line": { "type": ["integer", "null"] },
+        "agentId": { "type": ["string", "null"] },
+        "severity": { "type": "string", "enum": ["error", "critical"] },
+        "timestamp": { "type": "number" }
+      }
+    },
+    "quota": {
+      "type": "object",
+      "required": ["model", "weeklyUsed", "weeklyLimit", "hourlyUsed", "hourlyLimit"],
+      "properties": {
+        "model": { "type": "string" },
+        "weeklyUsed": { "type": "integer" },
+        "weeklyLimit": { "type": "integer" },
+        "hourlyUsed": { "type": "integer" },
+        "hourlyLimit": { "type": "integer" }
+      }
+    }
+  }
+}
