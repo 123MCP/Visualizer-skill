@@ -222,12 +222,27 @@ export default function App() {
     });
     wsRef.current = ws;
     ws.connect();
-    void fetch('/api/health').then((response) => {
-      if (!response.ok) throw new Error('backend unavailable');
-      return response.json();
-    }).then(() => setHealth('online')).catch(() => setHealth('offline'));
     return () => { ws.destroy(); wsRef.current = null; };
   }, [addFeed]);
+
+  useEffect(() => {
+    let active = true;
+    const checkHealth = async () => {
+      try {
+        const response = await fetch('/api/health');
+        if (!response.ok) throw new Error('backend unavailable');
+        if (active) setHealth('online');
+      } catch {
+        if (active) setHealth('offline');
+      }
+    };
+    void checkHealth();
+    const interval = window.setInterval(() => void checkHealth(), 5000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, []);
 
   useEffect(() => { if (snapshot) sceneRef.current?.applySnapshot(snapshot); }, [snapshot]);
 
