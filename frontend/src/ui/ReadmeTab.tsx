@@ -26,7 +26,28 @@ function Markdown({ content }: { content: string }) {
   flush(); return <div className="markdown-body">{out}</div>;
 }
 function HeadingTag({ level, children }: { level: number; children: React.ReactNode }) { if (level === 1) return <h1>{children}</h1>; if (level === 2) return <h2>{children}</h2>; if (level === 3) return <h3>{children}</h3>; return <h4>{children}</h4>; }
-function CodeBlock({ language, source }: { language: string; source: string }) { const [copied, setCopied] = useState(false); return <pre className="readme-code"><header>{language || 'CODE'}<button onClick={() => { void navigator.clipboard?.writeText(source); setCopied(true); window.setTimeout(() => setCopied(false), 1200); }}>[ {copied ? 'COPIED' : 'COPY'} ]</button></header><code>{source}</code></pre>; }
+function CodeBlock({ language, source }: { language: string; source: string }) {
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const resetTimer = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);
+  }, []);
+
+  const copySource = async () => {
+    if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(source);
+      setCopyStatus('copied');
+    } catch {
+      setCopyStatus('failed');
+    }
+    resetTimer.current = window.setTimeout(() => setCopyStatus('idle'), 1500);
+  };
+
+  const label = copyStatus === 'copied' ? 'COPIED' : copyStatus === 'failed' ? 'COPY FAILED' : 'COPY';
+  return <pre className="readme-code"><header>{language || 'CODE'}<button type="button" onClick={() => void copySource()} aria-live="polite">[ {label} ]</button></header><code>{source}</code></pre>;
+}
 
 export default function ReadmeTab() {
   const [docs, setDocs] = useState<Doc[]>([]); const [docId, setDocId] = useState(''); const [content, setContent] = useState(''); const [headings, setHeadings] = useState<Heading[]>([]); const [filter, setFilter] = useState(''); const [error, setError] = useState(''); const [activeSlug, setActiveSlug] = useState(''); const articleRef = useRef<HTMLElement>(null);
