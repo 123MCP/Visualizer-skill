@@ -11,6 +11,35 @@ python -m venv .venv
 .\.venv\Scripts\pip.exe install -r backend\requirements.txt
 ```
 
+## How to launch the site
+
+From the Visualizer project folder, start the local server and open the site in
+your default browser:
+
+```powershell
+Set-Location "C:\Users\mukun\.gemini\antigravity\skills\visualizer"
+.\.venv\Scripts\python.exe launch.py --workspace "C:\path\to\project" --port 4173 --open
+```
+
+Replace `C:\path\to\project` with the codebase you want to watch. To show the
+Visualizer project's own files, use `--workspace .`. The site is available at
+<http://localhost:4173> while the server is running; press `Ctrl+C` in the
+PowerShell window to stop it. Complete the setup above once before the first
+launch.
+
+For frontend development with Vite hot reload, run the backend and frontend in
+separate PowerShell windows. Start the backend with the command above without
+`--open`, then run:
+
+```powershell
+Set-Location "C:\Users\mukun\.gemini\antigravity\skills\visualizer\frontend"
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173> for the development site. Vite proxies API and
+WebSocket requests to the backend on port `4173`.
+
 ## Architecture
 
 Visualizer maps any watched codebase into four deterministic anatomical zones
