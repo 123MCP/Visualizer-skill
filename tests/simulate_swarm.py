@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_WORKSPACE = Path(r"C:\Users\mukun\.gemini\antigravity\skills\visualizer")
+DEFAULT_WORKSPACE = SKILL_ROOT
 SIM_FILE_NAME = "_sim_visualizer_test.py"
 
 AGENTS = (
