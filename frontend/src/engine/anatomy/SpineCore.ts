@@ -47,6 +47,11 @@ function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
+function smoothstep(edge0: number, edge1: number, value: number): number {
+  const t = clamp((value - edge0) / (edge1 - edge0), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
 function gaussian(rand: () => number): number {
   const u1 = Math.max(rand(), 1e-7);
   const u2 = rand();
@@ -686,17 +691,18 @@ export function generateSpineCore(targetCount: number, seed?: number): PointClou
       const side = (i % 4) < 2 ? -1 : 1;
       const y = lerp(-3.15, -14.75, t);
       const legT = clamp((-y - 3.0) / 11.8, 0, 1);
-      const centerX = side * (2.05 - 0.55 * clamp((legT - 0.05) / 0.48, 0, 1) + 0.12 * clamp((legT - 0.68) / 0.32, 0, 1));
-      const thigh = clamp((legT - 0.02) / 0.48, 0, 1);
-      const calf = clamp((legT - 0.51) / 0.49, 0, 1);
-      const thighRx = lerp(1.28, 0.78, thigh);
-      const calfRx = lerp(0.78, 0.42, calf) + 0.28 * Math.exp(-Math.pow((y + 10.8) / 1.25, 2));
-      const radiusX = legT < 0.5 ? thighRx : calfRx;
-      const radiusZ = legT < 0.5 ? lerp(1.18, 0.78, thigh) : lerp(0.82, 0.42, calf);
+      const kneeBlend = smoothstep(0.38, 0.62, legT);
+      const thighT = smoothstep(0.02, 0.5, legT);
+      const calfT = smoothstep(0.5, 1, legT);
+      const centerX = side * (1.28 - 0.38 * smoothstep(0.12, 0.52, legT) + 0.08 * smoothstep(0.7, 1, legT));
+      const thighRx = lerp(0.88, 0.54, thighT);
+      const calfRx = lerp(0.56, 0.3, calfT) + 0.1 * Math.exp(-Math.pow((y + 10.8) / 1.25, 2));
+      const radiusX = lerp(thighRx, calfRx, kneeBlend);
+      const radiusZ = lerp(lerp(0.88, 0.58, thighT), lerp(0.6, 0.32, calfT), kneeBlend);
       const angle = rand() * TWO_PI;
       const x = centerX + Math.cos(angle) * radiusX;
       const z = Math.sin(angle) * radiusZ + (angle > 0 && angle < Math.PI ? 0.16 : -0.10);
-      const tone = legT < 0.22 ? 0.78 : 0.16;
+      const tone = legT < 0.22 ? 0.65 : 0.16;
       writePoint(ctx, x, y, z, pickCoreColor(), cCaudaDark, cCaudaMid,
         tone, rand(), lerp(1.55, 2.65, rand()), rand() * TWO_PI,
         ZONE_INDEX.cauda_equina, lerp(0.42, 0.86, rand()));

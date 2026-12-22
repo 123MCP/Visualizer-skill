@@ -312,7 +312,7 @@ function suite1AnatomyGenerators(): void {
     assert((spineZoneCounts.get(ZONE_INDEX.thoracic) ?? 0) > 0, `SpineCore(${preset}) missing thoracic zone=2`);
     assert((spineZoneCounts.get(ZONE_INDEX.cauda_equina) ?? 0) > 0, `SpineCore(${preset}) missing cauda_equina zone=3`);
 
-    // Verify Broadened Clavicles X spanning near [-6.8, +6.8] at Y [+2.4, +4.4] and Orbital Ring zone === 4
+    // Verify proportional clavicles stay within [-5.0, +5.0] at Y [+2.4, +4.4] and Orbital Ring zone === 4
     let clavMinX = Number.POSITIVE_INFINITY;
     let clavMaxX = Number.NEGATIVE_INFINITY;
     let armMinY = Number.POSITIVE_INFINITY;
@@ -339,10 +339,10 @@ function suite1AnatomyGenerators(): void {
     }
 
     assert(
-      clavMinX <= -5.8 && clavMaxX >= 5.8,
+      clavMinX <= -4.9 && clavMaxX >= 4.9,
       `Clavicles(${preset}) shoulder span too narrow at Y[2.4..4.4]: X=[${String(clavMinX)}, ${String(clavMaxX)}]`
     );
-    assert(clavMaxX - clavMinX >= 10.5, `Shoulder span below 10.5: ${clavMaxX - clavMinX}`);
+    assert(clavMaxX - clavMinX >= 9.8, `Shoulder span below 9.8: ${clavMaxX - clavMinX}`);
     assert(
       clavMinX >= CLAVICLE_BOUNDS.minX - 0.35 && clavMaxX <= CLAVICLE_BOUNDS.maxX + 0.35,
       `Clavicles(${preset}) exceeded bounds [${String(CLAVICLE_BOUNDS.minX)}, ${String(CLAVICLE_BOUNDS.maxX)}]: [${String(clavMinX)}, ${String(clavMaxX)}]`

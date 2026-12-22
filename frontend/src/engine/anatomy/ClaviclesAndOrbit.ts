@@ -16,8 +16,8 @@ const MIN_DOT_SIZE = 1.3;
 const MAX_DOT_SIZE = 4.2;
 
 const ARM_TOP_Y = 2.8;
-const ARM_MIN_ABS_X = 3.0;
-const ARM_MAX_ABS_X = 5.9;
+const ARM_MIN_ABS_X = 2.8;
+const ARM_MAX_ABS_X = 4.6;
 const ARM_MIN_Z = -1.2;
 const ARM_MAX_Z = 1.2;
 const CLAVICLE_MIN_Z = -1.1;
@@ -51,15 +51,15 @@ interface DigitSpec {
 
 const HAND_DIGITS: readonly DigitSpec[] = [
   // Thumb (medial radial fan, slightly anterior)
-  { dx: -0.92, dz: 0.42, endY: -2.24, curlZ: 0.16, spread: 0.09 },
+  { dx: -0.92, dz: 0.42, endY: -4.18, curlZ: 0.16, spread: 0.09 },
   // Index tendril
-  { dx: -0.44, dz: 0.24, endY: -2.32, curlZ: 0.12, spread: 0.08 },
+  { dx: -0.44, dz: 0.24, endY: -4.08, curlZ: 0.12, spread: 0.08 },
   // Middle tendril reaches the distal wrist marker.
   { dx: 0.04, dz: 0.04, endY: CLAVICLE_BOUNDS.armBottomY, curlZ: 0.08, spread: 0.08 },
   // Ring tendril
-  { dx: 0.46, dz: -0.18, endY: -2.34, curlZ: 0.06, spread: 0.08 },
+  { dx: 0.46, dz: -0.18, endY: -4.12, curlZ: 0.06, spread: 0.08 },
   // Pinky / ulnar lateral tendril
-  { dx: 0.82, dz: -0.38, endY: -2.28, curlZ: 0.04, spread: 0.07 },
+  { dx: 0.82, dz: -0.38, endY: -4.0, curlZ: 0.04, spread: 0.07 },
 ];
 
 function clamp(value: number, min: number, max: number): number {
@@ -170,7 +170,7 @@ export function generateClaviclesAndOrbit(
 
   // =========================================================================
   // 1. BROADENED CLAVICLES & SHOULDERS (zone = 1, ~32%)
-  //    X strictly in [-6.8, +6.8], Y strictly in [+2.4, +4.4], Z in [-1.1, +1.1]
+  //    X strictly in [-5.0, +5.0], Y strictly in [+2.4, +4.4], Z in [-1.1, +1.1]
   // =========================================================================
   if (clavicleCount > 0) {
     const strutCount = Math.floor(clavicleCount * 0.5);
@@ -222,7 +222,7 @@ export function generateClaviclesAndOrbit(
       const g = lerp(baseG, RGB_CLAVICLE_ACCENT[1], accentMix);
       const b = lerp(baseB, RGB_CLAVICLE_ACCENT[2], accentMix);
 
-      const dotSize = lerp(1.55, 3.65, crestFactor * 0.65 + rand() * 0.35);
+      const dotSize = lerp(1.45, 2.75, crestFactor * 0.65 + rand() * 0.35);
       const accentWeight = clamp(0.3 + (1 - crestFactor) * 0.25 + rand() * 0.2, 0.25, 0.75);
 
       emitPoint(x, y, z, r, g, b, dotSize, ZONE_INDEX.cervical_clavicle, accentWeight);
@@ -270,7 +270,7 @@ export function generateClaviclesAndOrbit(
       emitPoint(x, y, z, r, g, b, dotSize, ZONE_INDEX.cervical_clavicle, accentWeight);
     }
 
-    // 1C. Broadened deltoid shoulder domes reaching exact outer clavicle perimeter (+/-6.8)
+    // 1C. Compact deltoid shoulder domes joining the upper arm
     for (let i = 0; i < deltoidCapCount; i++) {
       const side = i % 2 === 0 ? 1 : -1;
       // Polar shell over lateral shoulder cap curving downward toward arm origin
@@ -278,14 +278,14 @@ export function generateClaviclesAndOrbit(
       const theta = lerp(-0.52 * Math.PI, 0.52 * Math.PI, rand());
       const shell = 0.84 + 0.16 * Math.pow(rand(), 0.45);
 
-      const localX = Math.cos(phi) * Math.cos(theta) * 2.26 * shell;
-      const localY = Math.sin(phi) * 0.96 * shell;
-      const localZ = Math.cos(phi) * Math.sin(theta) * 0.88 * shell;
+      const localX = Math.cos(phi) * Math.cos(theta) * 1.42 * shell;
+      const localY = Math.sin(phi) * 0.68 * shell;
+      const localZ = Math.cos(phi) * Math.sin(theta) * 0.68 * shell;
 
-      const absX = 4.54 + Math.max(-0.55, localX) + gaussianRand(rand) * 0.03;
+      const absX = 3.68 + Math.max(-0.42, localX) + gaussianRand(rand) * 0.03;
       const x = clamp(side * absX, CLAVICLE_BOUNDS.minX, CLAVICLE_BOUNDS.maxX);
       const y = clamp(
-        3.22 + localY + gaussianRand(rand) * 0.045,
+        3.28 + localY + gaussianRand(rand) * 0.045,
         CLAVICLE_BOUNDS.minY,
         CLAVICLE_BOUNDS.maxY,
       );
@@ -295,7 +295,7 @@ export function generateClaviclesAndOrbit(
         CLAVICLE_MAX_Z,
       );
 
-      const rimBoost = smoothstep(5.4, 6.8, Math.abs(x));
+      const rimBoost = smoothstep(4.0, 5.0, Math.abs(x));
       const accentMix = clamp(0.18 + (1 - rimBoost) * 0.26 + rand() * 0.12, 0, 1);
       const whiteMix = clamp(0.38 + rimBoost * 0.52, 0, 1);
       const baseR = lerp(RGB_SILVER[0], RGB_WHITE[0], whiteMix);
@@ -356,7 +356,7 @@ export function generateClaviclesAndOrbit(
 
   // =========================================================================
   // 2. BILATERAL BRACHIAL ARM NERVE-FILAMENT BUNDLES (zone = 1, ~28%)
-  //    y: 2.8 -> -7.2 (CLAVICLE_BOUNDS.armBottomY), |x|: 3.0..5.9, z: -1.2..1.2
+  //    y: 2.8 -> -4.2 (CLAVICLE_BOUNDS.armBottomY), |x|: 2.8..4.6, z: -1.2..1.2
   //    12 braided filaments per arm fanning into articulated wrist/hand tendrils
   // =========================================================================
   if (armCount > 0) {
@@ -395,10 +395,10 @@ export function generateClaviclesAndOrbit(
 
           // Upper-arm -> elbow -> forearm lateral contour
           const centerAbsX =
-            4.35 +
-            0.52 * Math.sin(t * Math.PI * 0.82) +
-            0.22 * smoothstep(0.45, 0.88, t) -
-            0.08 * smoothstep(0.86, 1.0, t);
+            3.55 +
+            0.42 * Math.sin(t * Math.PI * 0.82) +
+            0.16 * smoothstep(0.45, 0.88, t) -
+            0.06 * smoothstep(0.86, 1.0, t);
 
           // Subtle physiological elbow posterior bend & forearm pronation curve in Z
           const centerZ =
@@ -407,8 +407,8 @@ export function generateClaviclesAndOrbit(
             0.06;
 
           // Braided nerve-bundle cross-section: wide at shoulder root, compact at wrist tunnel
-          const shoulderFlare = 0.72 * Math.pow(1 - t, 2.3);
-          const forearmTube = lerp(0.42, 0.16, smoothstep(0.05, 0.84, t));
+          const shoulderFlare = 0.42 * Math.pow(1 - t, 2.3);
+          const forearmTube = lerp(0.34, 0.13, smoothstep(0.05, 0.84, t));
           const braidRadius = (shoulderFlare + forearmTube) * radialScale;
           const braidAngle = baseAngle + twistDir * twistRate * t * Math.PI;
 

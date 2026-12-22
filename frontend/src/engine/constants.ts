@@ -55,11 +55,11 @@ export const SPINE_BOUNDS = {
 } as const;
 
 export const CLAVICLE_BOUNDS = {
-  minX: -6.8,
-  maxX: 6.8,
+  minX: -5.0,
+  maxX: 5.0,
   minY: 2.4,
   maxY: 4.4,
-  armBottomY: -2.4,
+  armBottomY: -4.2,
 } as const;
 
 export const ORBITAL_RING_CONFIG = {
@@ -109,9 +109,9 @@ export const ZONE_ENVELOPES: Readonly<
     centerZ: 0,
   },
   cervical_clavicle: {
-    minY: -2.4,
+    minY: -4.2,
     maxY: 4.9,
-    radiusX: 6.6,
+    radiusX: 5.0,
     radiusZ: 1.8,
     centerX: 0,
     centerZ: 0,

@@ -560,8 +560,8 @@ export class AmbientSynapses {
       const cervicalY =
         Math.max(2.65, CLAVICLE_BOUNDS.minY + 0.25) +
         this.rng() * (Math.min(3.95, CLAVICLE_BOUNDS.maxY - 0.45) - 2.65);
-      // Shoulder X within [4.95, 5.85] so deltoid arc sweeps out to ~6.35 (< CLAVICLE_BOUNDS.maxX = 6.8)
-      const shoulderX = 4.95 + this.rng() * 0.9;
+      // Keep the traveling bundle inside the compact shoulder and upper-arm silhouette.
+      const shoulderX = 3.35 + this.rng() * 0.65;
       const shoulderY = 3.0 + this.rng() * 0.85;
       const tractAngle = this.rng() * TWO_PI;
 
@@ -631,7 +631,7 @@ export class AmbientSynapses {
     const spineMinY = this.spineMinY;
     const spineSpanY = this.spineMaxY - spineMinY;
     const armBottomY = Math.max(-6.8, CLAVICLE_BOUNDS.armBottomY + 0.4);
-    const maxClavX = CLAVICLE_BOUNDS.maxX - 0.5; // 6.3 (+ 0.085 jitter <= 6.4)
+    const maxClavX = CLAVICLE_BOUNDS.maxX - 0.35;
 
     for (let i = 0; i < count; i++) {
       const pathway = this.ambPathway[i];

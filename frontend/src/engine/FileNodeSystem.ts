@@ -176,13 +176,16 @@ function computeAnchorAndSpine(
       az = Math.sin(theta) * 0.92;
     } else {
       const legT = (phase - 0.22) / 0.78;
-      ay = -3.8 - legT * 10.8;
+      ay = -3.15 - legT * 11.6;
+      const kneeBlend = legT * legT * (3 - 2 * legT);
       const thighT = Math.min(1, legT / 0.50);
-      const calfT = Math.max(0, (legT - 0.51) / 0.49);
-      const radius = legT < 0.50 ? 1.22 - 0.42 * thighT : 0.80 - 0.34 * calfT;
-      const center = 2.05 - 0.57 * thighT + 0.12 * calfT;
+      const calfT = Math.max(0, (legT - 0.50) / 0.50);
+      const thighRadius = 0.92 - 0.34 * thighT;
+      const calfRadius = 0.60 - 0.28 * calfT;
+      const radius = thighRadius + (calfRadius - thighRadius) * kneeBlend;
+      const center = 1.28 - 0.38 * Math.min(1, legT / 0.52) + 0.08 * calfT;
       ax = side * (center + (uRadial - 0.5) * radius);
-      az = (uZBias - 0.5) * (legT < 0.50 ? 1.45 : 1.0);
+      az = (uZBias - 0.5) * (1.05 - 0.38 * calfT);
     }
   } else if (zone === 'thoracic') {
     const rib = Math.floor(uY * 12);
