@@ -22,11 +22,12 @@ Activate this skill whenever the user requests any of the following:
 
 ## Launching Visualizer (Windows PowerShell)
 
-Start the Visualizer server as a background daemon pointed at the active
-workspace using the skill's dedicated virtual environment:
+Define the skill directory once (adjust if you installed it elsewhere), then
+start the Visualizer server pointed at your target workspace:
 
 ```powershell
-& "C:\Users\mukun\.gemini\antigravity\skills\visualizer\.venv\Scripts\python.exe" "C:\Users\mukun\.gemini\antigravity\skills\visualizer\launch.py" --workspace "<WORKSPACE_PATH>" --port 4173 --open
+$SKILL_DIR = "$env:USERPROFILE\.gemini\antigravity\skills\visualizer"
+& "$SKILL_DIR\.venv\Scripts\python.exe" "$SKILL_DIR\launch.py" --workspace "<WORKSPACE_PATH>" --port 4173 --open
 ```
 
 - Omit `--open` for headless startup when a browser tab is already open at
@@ -50,8 +51,8 @@ Expected response:
 > **First-time setup fallback:** If `.venv\Scripts\python.exe` does not exist
 > yet, initialize it once:
 > ```powershell
-> python -m venv "C:\Users\mukun\.gemini\antigravity\skills\visualizer\.venv"
-> & "C:\Users\mukun\.gemini\antigravity\skills\visualizer\.venv\Scripts\pip.exe" install -r "C:\Users\mukun\.gemini\antigravity\skills\visualizer\backend\requirements.txt"
+> python -m venv "$SKILL_DIR\.venv"
+> & "$SKILL_DIR\.venv\Scripts\pip.exe" install -r "$SKILL_DIR\backend\requirements.txt"
 > ```
 
 ## Multi-Agent Swarm 1-Line Event Emission Protocol
@@ -63,22 +64,22 @@ each spawned worker's brief so the Visualizer HUD tracks live file targets and
 quota consumption:
 
 ```powershell
-& "C:\Users\mukun\.gemini\antigravity\skills\visualizer\.venv\Scripts\python.exe" "C:\Users\mukun\.gemini\antigravity\skills\visualizer\emit_event.py" --workspace "<WORKSPACE_PATH>" --agent "<AGENT_NAME>" --role worker --status working --task "<SHORT_TASK>" --file "<RELATIVE_FILE_PATH>"
+& "$SKILL_DIR\.venv\Scripts\python.exe" "$SKILL_DIR\emit_event.py" --workspace "<WORKSPACE_PATH>" --agent "<AGENT_NAME>" --role worker --status working --task "<SHORT_TASK>" --file "<RELATIVE_FILE_PATH>"
 ```
 
 ### Lifecycle Emission Rules for Swarms
 
 1. **On Dispatch (`Coordinator` / `Head`):**
    ```powershell
-   & "C:\Users\mukun\.gemini\antigravity\skills\visualizer\.venv\Scripts\python.exe" "C:\Users\mukun\.gemini\antigravity\skills\visualizer\emit_event.py" --workspace "." --agent "W1" --role worker --status idle --task "Assigned backend watcher"
+   & "$SKILL_DIR\.venv\Scripts\python.exe" "$SKILL_DIR\emit_event.py" --workspace "." --agent "W1" --role worker --status idle --task "Assigned backend watcher"
    ```
 2. **On Active File Work (`Worker`):**
    ```powershell
-   & "C:\Users\mukun\.gemini\antigravity\skills\visualizer\.venv\Scripts\python.exe" "C:\Users\mukun\.gemini\antigravity\skills\visualizer\emit_event.py" --workspace "." --agent "W1" --role worker --status working --task "Editing watcher.py" --file "backend/watcher.py"
+   & "$SKILL_DIR\.venv\Scripts\python.exe" "$SKILL_DIR\emit_event.py" --workspace "." --agent "W1" --role worker --status working --task "Editing watcher.py" --file "backend/watcher.py"
    ```
 3. **On Completion or Failure (`Worker`):**
    ```powershell
-   & "C:\Users\mukun\.gemini\antigravity\skills\visualizer\.venv\Scripts\python.exe" "C:\Users\mukun\.gemini\antigravity\skills\visualizer\emit_event.py" --workspace "." --agent "W1" --role worker --status completed --task "Finished watcher.py" --file "backend/watcher.py"
+   & "$SKILL_DIR\.venv\Scripts\python.exe" "$SKILL_DIR\emit_event.py" --workspace "." --agent "W1" --role worker --status completed --task "Finished watcher.py" --file "backend/watcher.py"
    ```
 
 ### Dual-Path Delivery Guarantee
@@ -96,7 +97,7 @@ To preview file-node and agent lifecycle animation while the server is
 running, use [`tests/simulate_swarm.py`](./tests/simulate_swarm.py):
 
 ```powershell
-& "C:\Users\mukun\.gemini\antigravity\skills\visualizer\.venv\Scripts\python.exe" "C:\Users\mukun\.gemini\antigravity\skills\visualizer\tests\simulate_swarm.py" --workspace "<WORKSPACE_PATH>" --port 4173 --speed 1.0
+& "$SKILL_DIR\.venv\Scripts\python.exe" "$SKILL_DIR\tests\simulate_swarm.py" --workspace "<WORKSPACE_PATH>" --port 4173 --speed 1.0
 ```
 
 It emits `W1:Watcher`, `W4:MainHive`, and `W7:GLSLShaders` events and uses a

@@ -3,42 +3,45 @@
 Real-time anatomical workspace scanner, live unified-diff file watcher, process
 poller, quota ledger, and multi-agent swarm telemetry server for Antigravity.
 
-## Setup (Windows PowerShell)
+## Quick Start (First-Time Setup, Windows PowerShell)
+
+1. Open the Visualizer folder (for example, `$env:USERPROFILE\.gemini\antigravity\skills\visualizer` if installed as an Antigravity skill, or wherever you cloned this repo):
+   ```powershell
+   cd "<path-to-visualizer>"
+   ```
+2. Create a Python virtual environment:
+   ```powershell
+   python -m venv .venv
+   ```
+3. Install the backend dependencies:
+   ```powershell
+   .\.venv\Scripts\pip.exe install -r backend\requirements.txt
+   ```
+
+## Launch the Visualizer
+
+Start the local server and open the UI in your default browser:
 
 ```powershell
-cd "C:\Users\mukun\.gemini\antigravity\skills\visualizer"
-python -m venv .venv
-.\.venv\Scripts\pip.exe install -r backend\requirements.txt
+Set-Location "<path-to-visualizer>"
+.\.venv\Scripts\python.exe launch.py --workspace "<path-to-your-project>" --port 4173 --open
 ```
 
-## How to launch the site
+- `--workspace` tells Visualizer which codebase to watch (use `--workspace .` to inspect the Visualizer repo itself).
+- Open <http://localhost:4173> if it does not open automatically.
+- Press `Ctrl+C` in the PowerShell window to stop the server.
 
-From the Visualizer project folder, start the local server and open the site in
-your default browser:
+### Frontend Dev Mode (Optional)
 
-```powershell
-Set-Location "C:\Users\mukun\.gemini\antigravity\skills\visualizer"
-.\.venv\Scripts\python.exe launch.py --workspace "C:\path\to\project" --port 4173 --open
-```
-
-Replace `C:\path\to\project` with the codebase you want to watch. To show the
-Visualizer project's own files, use `--workspace .`. The site is available at
-<http://localhost:4173> while the server is running; press `Ctrl+C` in the
-PowerShell window to stop it. Complete the setup above once before the first
-launch.
-
-For frontend development with Vite hot reload, run the backend and frontend in
-separate PowerShell windows. Start the backend with the command above without
-`--open`, then run:
+For frontend development with Vite hot reload, run the backend and frontend in separate PowerShell windows. Start the backend without `--open`, then run:
 
 ```powershell
-Set-Location "C:\Users\mukun\.gemini\antigravity\skills\visualizer\frontend"
+Set-Location "<path-to-visualizer>\frontend"
 npm install
 npm run dev
 ```
 
-Open <http://localhost:5173> for the development site. Vite proxies API and
-WebSocket requests to the backend on port `4173`.
+Open <http://localhost:5173> for the development site. Vite proxies API and WebSocket requests to the backend on port `4173`.
 
 ## Architecture
 
@@ -68,7 +71,7 @@ telemetry frames conforming to [`contracts/schema.json`](./contracts/schema.json
 ### Launch Server
 
 ```powershell
-.\.venv\Scripts\python.exe launch.py --workspace "C:\path\to\project" --port 4173 --open
+.\.venv\Scripts\python.exe launch.py --workspace "<path-to-your-project>" --port 4173 --open
 ```
 
 ### Emit Swarm Agent Event
@@ -96,7 +99,7 @@ and `W7:GLSLShaders`, creates/modifies/removes a temporary
 `_sim_visualizer_test.py`, then returns all three agents to `idle` in cleanup:
 
 ```powershell
-.\.venv\Scripts\python.exe tests\simulate_swarm.py --workspace "C:\path\to\project" --port 4173 --speed 1.0
+.\.venv\Scripts\python.exe tests\simulate_swarm.py --workspace "<path-to-your-project>" --port 4173 --speed 1.0
 ```
 
 `--speed 4` plays the waits four times faster. The default workspace is this
@@ -110,10 +113,10 @@ Build the frontend before the end-to-end test so the server can serve the
 current static entry and its JavaScript/CSS assets, then run the test:
 
 ```powershell
-Set-Location "C:\Users\mukun\.gemini\antigravity\skills\visualizer\frontend"
+Set-Location "<path-to-visualizer>\frontend"
 npx tsc --noEmit
 npm run build
-Set-Location "C:\Users\mukun\.gemini\antigravity\skills\visualizer"
+Set-Location "<path-to-visualizer>"
 .\.venv\Scripts\pytest.exe tests\test_e2e_live.py -q
 ```
 
